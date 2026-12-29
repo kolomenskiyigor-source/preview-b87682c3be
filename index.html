@@ -8,7 +8,7 @@
  if(screen&&parent!==window){
    const pages=parent.demoPages||parent.parent.demoPages;
    if(!pages||!Object.hasOwn(pages,screen))throw Error();
-   await new Promise(resolve=>setTimeout(resolve,0));document.open();document.write(pages[screen]);document.close();return
+   await new Promise(resolve=>setTimeout(resolve,0));document.open();document.write(pages[screen]);document.close();if(window.moveD&&window.frameElement?.onload)window.frameElement.onload();return
  }
  const hash=location.hash.slice(1);
  if(!/^[A-Za-z0-9_-]{43}$/.test(hash))throw Error();
