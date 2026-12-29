@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self'; frame-src 'self';img-src data:;form-action 'none';base-uri 'none';object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><title>Интерактивная демонстрация</title>
+<style>body{margin:0;color:#163644;background:#f2f6f7;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:440px;margin:17vh auto;padding:32px;background:white;border-radius:16px}b{color:#197669}h1{font-size:25px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head>
+<body><main><b>Просмотр по ссылке</b><h1>Интерактивная демонстрация</h1><p id="status" role="status">Открываем учебную версию…</p></main>
+<script>
+(async()=>{
+ const screen=new URLSearchParams(location.search).get('screen');
+ if(screen&&parent!==window){
+   const pages=parent.demoPages||parent.parent.demoPages;
+   if(!pages||!Object.hasOwn(pages,screen))throw Error();
+   await new Promise(resolve=>setTimeout(resolve,0));document.open();document.write(pages[screen]);document.close();return
+ }
+ const hash=location.hash.slice(1);
+ if(!/^[A-Za-z0-9_-]{43}$/.test(hash))throw Error();
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(hash.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const r=await fetch('./content.bin',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error();
+ const a=new Uint8Array(await r.arrayBuffer());
+ const unpacked=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12));
+ window.demoPages=JSON.parse(await new Response(new Blob([unpacked]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ const f=document.createElement('iframe');f.title='Демонстрация';f.src='?screen=Tender#today';f.allow='camera '+String.fromCharCode(39)+'none'+String.fromCharCode(39)+'; microphone '+String.fromCharCode(39)+'none'+String.fromCharCode(39);
+ document.body.replaceChildren(f)
+})().catch(()=>{document.getElementById('status').textContent='Для просмотра откройте полную ссылку от владельца, включая часть после знака #, в актуальной версии Chrome или Edge.'})
+</script></body></html>
